@@ -68,6 +68,18 @@ setTimeout(blink,2000);
 setTimeout(blink,5000);
 setInterval(()=>{refresh();value+=.34+Math.random()*.42;if(value>=100){value=0}bar.style.width=value+'%';pct.textContent=Math.floor(value)+'%';},70);
 window.addEventListener('resize',()=>cols.forEach(el=>{el.innerHTML='';fill(el)}));
+
+function triggerVibration(){
+ if(navigator.vibrate) navigator.vibrate([180,90,180,120,320]);
+}
+window.addEventListener('load',()=>{triggerVibration()},{once:true});
+function firstTouchVibration(){
+ triggerVibration();
+ window.removeEventListener('pointerdown',firstTouchVibration);
+ window.removeEventListener('touchstart',firstTouchVibration);
+}
+window.addEventListener('pointerdown',firstTouchVibration,{once:true});
+window.addEventListener('touchstart',firstTouchVibration,{once:true,passive:true});
 </script>
 </body>
 </html>
