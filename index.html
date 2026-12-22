@@ -96,8 +96,7 @@ function blink(){flash.classList.remove('flash');void flash.offsetWidth;flash.cl
 setTimeout(blink,2000);
 setTimeout(blink,5000);
 const denied=document.getElementById('access-denied');
-setTimeout(()=>denied.classList.add('show'),5000);
-setTimeout(()=>{denied.classList.remove('show')},8500);
+
 function impact(){const screen=document.getElementById('screen');screen.classList.remove('shake');void screen.offsetWidth;screen.classList.add('shake');blink();}
 setInterval(impact,6200);
 setInterval(()=>{blink();setTimeout(blink,180);setTimeout(blink,390)},12500);
@@ -114,6 +113,8 @@ function startSession(){
  if(sessionStarted) return;
  sessionStarted = true;
  startScreen.classList.add('hidden');
+ setTimeout(()=>denied.classList.add('show'),5000);
+ setTimeout(()=>denied.classList.remove('show'),8500);
  if(typeof navigator.vibrate === 'function'){
   try {
    navigator.vibrate(vibrationPattern);
