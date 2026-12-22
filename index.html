@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title></title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#000;overflow:hidden}
+#screen{position:fixed;inset:0;background:#000;padding:9px 12px 18px;overflow:hidden}
+#code{height:100%;width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 18px;overflow:hidden}
+.col{min-width:0;overflow:hidden}
+.line{height:17px;line-height:17px;white-space:pre;overflow:hidden;font:12px/17px Consolas,Monaco,"Courier New",monospace;color:#00e879;text-shadow:0 0 5px #00b85c55}
+.line:nth-child(7n){color:#ff2944}.line:nth-child(5n){color:#9daaa3}.line:nth-child(11n){color:#00ffa2}
+#track{position:fixed;left:0;right:0;bottom:0;height:3px;background:#101010}
+#bar{height:100%;width:0;background:linear-gradient(90deg,#e81737,#00ff7b);box-shadow:0 0 12px #00ff7b;transition:width .1s linear}
+#pct{position:fixed;right:12px;bottom:9px;color:#00ef78;font:10px Consolas,monospace;text-shadow:0 0 5px #00ef78}
+@media(max-width:700px){#code{grid-template-columns:1fr;gap:0}#screen{padding:6px 8px 16px}.line{font-size:11px;height:16px;line-height:16px}}
+</style>
+</head>
+<body>
+<main id="screen"><div id="code"><div class="col" id="a"></div><div class="col" id="b"></div><div class="col" id="c"></div></div></main>
+<div id="pct">0%</div><div id="track"><div id="bar"></div></div>
+<script>
+const cols=[document.getElementById('a'),document.getElementById('b'),document.getElementById('c')],bar=document.getElementById('bar'),pct=document.getElementById('pct');
+const chars='0123456789ABCDEF';const hex=n=>'0x'+Array.from({length:n},()=>chars[Math.random()*16|0]).join('');
+const vars=['_0x'+hex(4).slice(2),'node_'+hex(2).slice(2),'buffer_'+hex(3).slice(2),'stream_'+hex(3).slice(2),'data_'+hex(3).slice(2),'proc_'+hex(2).slice(2)];
+const words=['const','let','var','async','await','function','return','class','import','export','if','while','for','switch','case','break','new','true','false','null','buffer','stream','packet','cipher','kernel','socket','cache','memory','thread','process','module','payload','matrix','vector','segment','block','index','offset','token','hash','decode','encode','verify','compile','render','route','request','response','status','result','config','runtime','system','node','data','file','image','record','object','array','value','length','signal','channel','source','target'];
+const ops=['=','+=','-=','^=','>>=','<<=','===','!==','=>','&&','||','??','++','--','&','|','^','%','*','/'];
+function line(){
+ let x=vars[Math.random()*vars.length|0],y=vars[Math.random()*vars.length|0],w=words[Math.random()*words.length|0],op=ops[Math.random()*ops.length|0],n=Math.random()*9999|0;
+ const p=[
+ `const ${x} ${op} ${hex(8)};`,
+ `${w}(${x}, ${y}, ${hex(6)});`,
+ `if (${x} !== ${y}) { ${w}(${hex(8)}); }`,
+ `for (let ${x}=0; ${x}<${n}; ${x}++) { ${y} ^= ${hex(8)}; }`,
+ `return ${w}.${x}(${y}) ${op} ${hex(8)};`,
+ `${hex(8)}  ${op}  ${hex(8)}  ::  ${hex(12)}`,
+ `static ${w} ${x}[${n%512}] = { ${hex(8)}, ${hex(8)} };`,
+ `${x} = (${y} << ${n%8}) | ${hex(8)};`,
+ `await ${w}({ id: "${hex(6)}", ${x}: ${hex(8)} });`,
+ `while (${x} !== ${hex(8)}) { ${y} = ${w}(${x}); }`,
+ `mov r${n%16}, ${hex(8)} ; xor r${n%8}, ${hex(4)}`,
+ `packet[${n%4096}] ${op} ${hex(8)};`
+ ];
+ return p[Math.random()*p.length|0];
+}
+function fill(el){let h=window.innerWidth<=700?16:17,max=Math.ceil(innerHeight/h)+5;while(el.children.length<max){let d=document.createElement('div');d.className='line';d.textContent=line();el.appendChild(d)}}
+function refresh(){cols.forEach(el=>{let max=Math.ceil(innerHeight/(innerWidth<=700?16:17))+5;while(el.children.length<max){let d=document.createElement('div');d.className='line';d.textContent=line();el.appendChild(d)}for(let j=0;j<5;j++){let d=el.children[Math.random()*el.children.length|0];if(d)d.textContent=line()}})}
+cols.forEach(fill);let value=0;
+setInterval(()=>{refresh();value+=.34+Math.random()*.42;if(value>=100){value=0}bar.style.width=value+'%';pct.textContent=Math.floor(value)+'%';},70);
+window.addEventListener('resize',()=>cols.forEach(el=>{el.innerHTML='';fill(el)}));
+</script>
+</body>
+</html>
