@@ -134,6 +134,7 @@ function startSession(){
   setTimeout(()=>{
    screen.classList.remove('alert-red');
    screen.classList.add('alert-yellow');
+   setTimeout(()=>screen.classList.remove('alert-yellow'),3000);
   },1700);
  },4500);
  if(typeof navigator.vibrate === 'function'){
