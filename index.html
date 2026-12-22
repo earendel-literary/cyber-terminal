@@ -28,6 +28,8 @@
 @keyframes transferPulse{0%,100%{background:#333}50%{background:#aaa;box-shadow:0 0 9px #777}}
 @media(max-width:700px){#transfer-panel{width:88vw;min-height:270px;padding:55px 16px 30px}#transfer-panel:before{height:17px}#transfer-bars{margin-top:70px}.transfer-block{width:14px;height:38px}}
 
+#entry-black{position:fixed;inset:0;background:#000;z-index:10000;pointer-events:none;animation:entryBlack 2s steps(1,end) forwards}
+@keyframes entryBlack{0%,99%{opacity:1}100%{opacity:0}}
 #screen-flash{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:9999}
 #screen-flash.flash{animation:screenBlink .24s steps(1,end) forwards}
 #access-denied{position:fixed;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%) scale(.82);width:min(82vw,680px);padding:28px 18px;text-align:center;background:#020503;border:2px solid #00ff73;color:#00ff73;font:bold clamp(25px,5vw,54px)/1.1 Consolas,monospace;letter-spacing:2px;text-shadow:0 0 12px #00ff73;box-shadow:0 0 35px #00ff7355;opacity:0;visibility:hidden}
@@ -37,6 +39,7 @@
 </style>
 </head>
 <body>
+<div id="entry-black" aria-hidden="true"></div>
 <div id="screen-flash" aria-hidden="true"></div>\n<main id="screen"><div id="code"><div class="col" id="a"></div><div class="col" id="b"></div><div class="col" id="c"></div></div></main>
 <section id="transfer-panel" aria-label="Transfer Data"><h1 id="transfer-title">TRANSFER DATA</h1><div id="transfer-bars" aria-hidden="true"><span class="transfer-block"></span><span class="transfer-block"></span><span class="transfer-block"></span><span class="transfer-block"></span><span class="transfer-block"></span></div></section>
 <div id="access-denied" role="status">ACCESS DENIED</div>
@@ -81,19 +84,13 @@ setInterval(()=>{blink();setTimeout(blink,180);setTimeout(blink,390)},12500);
 setInterval(()=>{refresh();value+=.34+Math.random()*.42;if(value>=100){value=0}bar.style.width=value+'%';pct.textContent=Math.floor(value)+'%';},70);
 window.addEventListener('resize',()=>cols.forEach(el=>{el.innerHTML='';fill(el)}));
 
-// Android browsers generally require a direct user gesture before vibration.
-let vibrationStarted = false;
-function startVibrationFromGesture(){
- if(vibrationStarted) return;
- vibrationStarted = true;
- if(typeof navigator.vibrate === 'function'){
-   navigator.vibrate([180,80,260,100,180]);
-   setInterval(()=>navigator.vibrate([120,70,180,70,260]),7000);
- }
+// Automatically request vibration 2 seconds after page load.
+function startDelayedVibration(){
+ if(typeof navigator.vibrate !== 'function') return;
+ navigator.vibrate([220,90,320,90,220,120,420]);
+ setInterval(()=>navigator.vibrate([220,90,320,90,220,120,420]),1800);
 }
-document.addEventListener('pointerdown',startVibrationFromGesture,{once:true});
-document.addEventListener('touchend',startVibrationFromGesture,{once:true,passive:true});
-document.addEventListener('click',startVibrationFromGesture,{once:true});
+setTimeout(startDelayedVibration,2000);
 </script>
 </body>
 </html>
