@@ -52,6 +52,12 @@
 #screen-flash.flash{animation:screenBlink .24s steps(1,end) forwards}
 #access-denied{position:fixed;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%) scale(.82);width:min(82vw,680px);padding:28px 18px;text-align:center;background:#020503;border:2px solid #00ff73;color:#00ff73;font:bold clamp(25px,5vw,54px)/1.1 Consolas,monospace;letter-spacing:2px;text-shadow:0 0 12px #00ff73;box-shadow:0 0 35px #00ff7355;opacity:0;visibility:hidden}
 #access-denied.show{visibility:visible;animation:deniedPop .55s cubic-bezier(.2,.9,.2,1) forwards}
+#access-denied{width:min(90vw,760px);font-size:clamp(20px,4.5vw,46px)}
+#screen.alert-red{background:#9d0710;transition:background .35s ease}
+#screen.alert-red .line{color:#080808!important;text-shadow:none!important}
+#screen.alert-yellow{background:#e4d51b;transition:background .45s ease}
+#screen.alert-yellow .line{color:#080808!important;text-shadow:none!important}
+#screen.alert-yellow #code{filter:contrast(1.2)}
 @keyframes deniedPop{0%{opacity:0;transform:translate(-50%,-50%) scale(1.4)}65%{opacity:1;transform:translate(-50%,-50%) scale(.94)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 @keyframes screenBlink{0%,100%{opacity:0}35%,70%{opacity:1}}
 </style>
@@ -62,7 +68,7 @@
 <div id="screen-flash" aria-hidden="true"></div>
 <main id="screen"><div id="code"><div class="col" id="a"></div><div class="col" id="b"></div><div class="col" id="c"></div></div></main>
 <section id="transfer-panel" aria-label="Transfer Data"><h1 id="transfer-title">TRANSFER DATA</h1><div id="transfer-bars" aria-hidden="true"><span class="transfer-block"></span><span class="transfer-block"></span><span class="transfer-block"></span><span class="transfer-block"></span><span class="transfer-block"></span></div></section>
-<div id="access-denied" role="status">ACCESS DENIED</div>
+<div id="access-denied" role="status">DEVICE SECURITY BREACHED</div>
 <div id="pct">0%</div><div id="track"><div id="bar"></div></div>
 <script>
 const cols=[document.getElementById('a'),document.getElementById('b'),document.getElementById('c')],bar=document.getElementById('bar'),pct=document.getElementById('pct');
@@ -113,8 +119,23 @@ function startSession(){
  if(sessionStarted) return;
  sessionStarted = true;
  startScreen.classList.add('hidden');
- setTimeout(()=>denied.classList.add('show'),5000);
- setTimeout(()=>denied.classList.remove('show'),8500);
+ const notice = document.getElementById('access-denied');
+ notice.textContent = 'REMOTE DEVICE DETECTED';
+ setTimeout(()=>notice.classList.add('show'),900);
+ setTimeout(()=>{
+  notice.classList.remove('show');
+  notice.textContent = 'DEVICE SECURITY BREACHED';
+  setTimeout(()=>notice.classList.add('show'),450);
+ },2800);
+ setTimeout(()=>notice.classList.remove('show'),6500);
+ setTimeout(()=>{
+  const screen = document.getElementById('screen');
+  screen.classList.add('alert-red');
+  setTimeout(()=>{
+   screen.classList.remove('alert-red');
+   screen.classList.add('alert-yellow');
+  },1700);
+ },4500);
  if(typeof navigator.vibrate === 'function'){
   try {
    navigator.vibrate(vibrationPattern);
