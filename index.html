@@ -7,7 +7,9 @@
 <title></title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#000;overflow:hidden}
-#screen{position:fixed;inset:0;background:#000;padding:9px 12px 18px;overflow:hidden}
+#screen{position:fixed;inset:0;background:#000;padding:9px 12px 18px;overflow:hidden;transform:translate3d(0,0,0)}
+#screen.shake{animation:screenShake .38s steps(2,end)}
+@keyframes screenShake{0%{transform:translate(0,0)}20%{transform:translate(-9px,5px)}40%{transform:translate(8px,-4px)}60%{transform:translate(-6px,-5px)}80%{transform:translate(7px,4px)}100%{transform:translate(0,0)}}
 #code{height:100%;width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 18px;overflow:hidden}
 .col{min-width:0;overflow:hidden}
 .line{height:17px;line-height:17px;white-space:pre;overflow:hidden;font:12px/17px Consolas,Monaco,"Courier New",monospace;color:#00e879;text-shadow:0 0 5px #00b85c55;animation:codeDrop .22s ease-out}\n@keyframes codeDrop{from{opacity:.15;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
@@ -28,12 +30,16 @@
 
 #screen-flash{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:9999}
 #screen-flash.flash{animation:screenBlink .24s steps(1,end) forwards}
+#access-denied{position:fixed;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%) scale(.82);width:min(82vw,680px);padding:28px 18px;text-align:center;background:#020503;border:2px solid #00ff73;color:#00ff73;font:bold clamp(25px,5vw,54px)/1.1 Consolas,monospace;letter-spacing:2px;text-shadow:0 0 12px #00ff73;box-shadow:0 0 35px #00ff7355;opacity:0;visibility:hidden}
+#access-denied.show{visibility:visible;animation:deniedPop .55s cubic-bezier(.2,.9,.2,1) forwards}
+@keyframes deniedPop{0%{opacity:0;transform:translate(-50%,-50%) scale(1.4)}65%{opacity:1;transform:translate(-50%,-50%) scale(.94)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 @keyframes screenBlink{0%,100%{opacity:0}35%,70%{opacity:1}}
 </style>
 </head>
 <body>
 <div id="screen-flash" aria-hidden="true"></div>\n<main id="screen"><div id="code"><div class="col" id="a"></div><div class="col" id="b"></div><div class="col" id="c"></div></div></main>
 <section id="transfer-panel" aria-label="Transfer Data"><h1 id="transfer-title">TRANSFER DATA</h1><div id="transfer-bars" aria-hidden="true"><span class="transfer-block"></span><span class="transfer-block"></span><span class="transfer-block"></span><span class="transfer-block"></span><span class="transfer-block"></span></div></section>
+<div id="access-denied" role="status">ACCESS DENIED</div>
 <div id="pct">0%</div><div id="track"><div id="bar"></div></div>
 <script>
 const cols=[document.getElementById('a'),document.getElementById('b'),document.getElementById('c')],bar=document.getElementById('bar'),pct=document.getElementById('pct');
@@ -66,21 +72,24 @@ const flash=document.getElementById('screen-flash');
 function blink(){flash.classList.remove('flash');void flash.offsetWidth;flash.classList.add('flash')}
 setTimeout(blink,2000);
 setTimeout(blink,5000);
+const denied=document.getElementById('access-denied');
+setTimeout(()=>denied.classList.add('show'),5000);
+setTimeout(()=>{denied.classList.remove('show')},8500);
+function impact(){const screen=document.getElementById('screen');screen.classList.remove('shake');void screen.offsetWidth;screen.classList.add('shake');blink();}
+setInterval(impact,6200);
+setInterval(()=>{blink();setTimeout(blink,180);setTimeout(blink,390)},12500);
 setInterval(()=>{refresh();value+=.34+Math.random()*.42;if(value>=100){value=0}bar.style.width=value+'%';pct.textContent=Math.floor(value)+'%';},70);
 window.addEventListener('resize',()=>cols.forEach(el=>{el.innerHTML='';fill(el)}));
 
 // Android browsers generally require a direct user gesture before vibration.
 let vibrationStarted = false;
-function startVibrationFromGesture(event){
+function startVibrationFromGesture(){
  if(vibrationStarted) return;
  vibrationStarted = true;
  if(typeof navigator.vibrate === 'function'){
-   navigator.vibrate(220);
-   setTimeout(()=>navigator.vibrate([180,90,180,90,300]),260);
+   navigator.vibrate([180,80,260,100,180]);
+   setInterval(()=>navigator.vibrate([120,70,180,70,260]),7000);
  }
- document.removeEventListener('pointerdown',startVibrationFromGesture);
- document.removeEventListener('touchend',startVibrationFromGesture);
- document.removeEventListener('click',startVibrationFromGesture);
 }
 document.addEventListener('pointerdown',startVibrationFromGesture,{once:true});
 document.addEventListener('touchend',startVibrationFromGesture,{once:true,passive:true});
