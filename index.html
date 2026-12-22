@@ -7,6 +7,24 @@
 <title></title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#000;overflow:hidden}
+#start-screen{position:fixed;inset:0;z-index:20000;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#101510 0%,#050705 38%,#000 75%);color:#d9e5dc;font-family:Arial,sans-serif;overflow:hidden}
+#start-screen:before,#start-screen:after{content:"";position:absolute;inset:8%;border:1px solid #8dffb51a;pointer-events:none}
+#start-screen:after{inset:12%;border-color:#8dffb50b}
+.start-kicker{position:absolute;top:14%;font:11px/1.4 Consolas,monospace;letter-spacing:5px;color:#7c9d87}
+.start-orbit{position:absolute;width:min(58vw,390px);aspect-ratio:1;border:1px solid #5aff9630;border-radius:50%;box-shadow:0 0 70px #00ff7310,inset 0 0 60px #00ff7308;animation:orbitSpin 18s linear infinite}
+.start-orbit:before,.start-orbit:after{content:"";position:absolute;inset:12%;border:1px dashed #5aff9628;border-radius:50%}
+.start-orbit:after{inset:25%;border-style:solid;border-color:#5aff961c}
+.start-orbit span{position:absolute;top:7%;left:50%;width:7px;height:7px;border-radius:50%;background:#71ff9c;box-shadow:0 0 18px #71ff9c}
+@keyframes orbitSpin{to{transform:rotate(360deg)}}
+#start-button{position:relative;z-index:2;width:min(72vw,310px);height:100px;border:1px solid #8bffad;background:linear-gradient(135deg,#10271a,#050b07 60%,#142b1c);color:#eaffef;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;box-shadow:0 0 30px #00ff7320,inset 0 0 24px #00ff7310;transition:transform .2s,border-color .2s,box-shadow .2s}
+#start-button:before{content:"";position:absolute;inset:5px;border:1px solid #8bffad30;pointer-events:none}
+#start-button:hover{transform:scale(1.04);border-color:#d1ffe0;box-shadow:0 0 45px #00ff7340,inset 0 0 30px #00ff7318}
+.button-main{font:bold 30px/1 Consolas,monospace;letter-spacing:8px;padding-left:8px}
+.button-sub{font:9px/1 Consolas,monospace;letter-spacing:3px;color:#8caf97}
+.start-foot{position:absolute;bottom:14%;font:9px Consolas,monospace;letter-spacing:3px;color:#587461}
+.start-foot i{display:inline-block;width:5px;height:5px;border-radius:50%;background:#70ff9a;box-shadow:0 0 8px #70ff9a;margin:0 9px 1px}
+#start-screen.hidden{display:none}
+@media(max-width:600px){.start-kicker{top:18%;letter-spacing:3px}.start-orbit{width:78vw}.start-foot{bottom:18%;font-size:8px}}
 #screen{position:fixed;inset:0;background:#000;padding:9px 12px 18px;overflow:hidden;transform:translate3d(0,0,0)}
 #screen.shake{animation:screenShake .38s steps(2,end)}
 @keyframes screenShake{0%{transform:translate(0,0)}20%{transform:translate(-9px,5px)}40%{transform:translate(8px,-4px)}60%{transform:translate(-6px,-5px)}80%{transform:translate(7px,4px)}100%{transform:translate(0,0)}}
@@ -39,8 +57,10 @@
 </style>
 </head>
 <body>
+<div id="start-screen"><div class="start-kicker">SECURE ACCESS INTERFACE</div><div class="start-orbit"><span></span></div><button id="start-button" type="button"><span class="button-main">START</span><span class="button-sub">INITIALIZE SYSTEM</span></button><div class="start-foot">ENCRYPTED SESSION <i></i> READY</div></div>
 <div id="entry-black" aria-hidden="true"></div>
-<div id="screen-flash" aria-hidden="true"></div>\n<main id="screen"><div id="code"><div class="col" id="a"></div><div class="col" id="b"></div><div class="col" id="c"></div></div></main>
+<div id="screen-flash" aria-hidden="true"></div>
+<main id="screen"><div id="code"><div class="col" id="a"></div><div class="col" id="b"></div><div class="col" id="c"></div></div></main>
 <section id="transfer-panel" aria-label="Transfer Data"><h1 id="transfer-title">TRANSFER DATA</h1><div id="transfer-bars" aria-hidden="true"><span class="transfer-block"></span><span class="transfer-block"></span><span class="transfer-block"></span><span class="transfer-block"></span><span class="transfer-block"></span></div></section>
 <div id="access-denied" role="status">ACCESS DENIED</div>
 <div id="pct">0%</div><div id="track"><div id="bar"></div></div>
@@ -84,26 +104,26 @@ setInterval(()=>{blink();setTimeout(blink,180);setTimeout(blink,390)},12500);
 setInterval(()=>{refresh();value+=.34+Math.random()*.42;if(value>=100){value=0}bar.style.width=value+'%';pct.textContent=Math.floor(value)+'%';},70);
 window.addEventListener('resize',()=>cols.forEach(el=>{el.innerHTML='';fill(el)}));
 
-// Best-effort automatic vibration: start after the 2-second entry screen.
+// User-started session: the tap enables vibration on browsers that support it.
+const startScreen = document.getElementById('start-screen');
+const startButton = document.getElementById('start-button');
 const vibrationPattern = [500,180,500,180,700,220,500];
 let vibrationLoop = null;
-function startAutoVibration(){
- if(typeof navigator.vibrate !== 'function') return;
- try {
-  navigator.vibrate(0);
-  navigator.vibrate(vibrationPattern);
-  if(vibrationLoop === null){
+let sessionStarted = false;
+function startSession(){
+ if(sessionStarted) return;
+ sessionStarted = true;
+ startScreen.classList.add('hidden');
+ if(typeof navigator.vibrate === 'function'){
+  try {
+   navigator.vibrate(vibrationPattern);
    vibrationLoop = setInterval(()=>{
     if(document.visibilityState === 'visible') navigator.vibrate(vibrationPattern);
    },1600);
-  }
- } catch(e) {}
+  } catch(e) {}
+ }
 }
-setTimeout(startAutoVibration,2000);
-window.addEventListener('pageshow',()=>setTimeout(startAutoVibration,2000));
-document.addEventListener('visibilitychange',()=>{
- if(document.visibilityState === 'visible') startAutoVibration();
-});
+startButton.addEventListener('click',startSession);
 </script>
 </body>
 </html>
