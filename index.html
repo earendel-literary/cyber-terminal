@@ -25,10 +25,14 @@
 .transfer-block:nth-child(2){animation-delay:.14s}.transfer-block:nth-child(3){animation-delay:.28s}.transfer-block:nth-child(4){animation-delay:.42s}.transfer-block:nth-child(5){animation-delay:.56s}
 @keyframes transferPulse{0%,100%{background:#333}50%{background:#aaa;box-shadow:0 0 9px #777}}
 @media(max-width:700px){#transfer-panel{width:88vw;min-height:270px;padding:55px 16px 30px}#transfer-panel:before{height:17px}#transfer-bars{margin-top:70px}.transfer-block{width:14px;height:38px}}
+
+#screen-flash{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:9999}
+#screen-flash.flash{animation:screenBlink .24s steps(1,end) forwards}
+@keyframes screenBlink{0%,100%{opacity:0}35%,70%{opacity:1}}
 </style>
 </head>
 <body>
-<main id="screen"><div id="code"><div class="col" id="a"></div><div class="col" id="b"></div><div class="col" id="c"></div></div></main>
+<div id="screen-flash" aria-hidden="true"></div>\n<main id="screen"><div id="code"><div class="col" id="a"></div><div class="col" id="b"></div><div class="col" id="c"></div></div></main>
 <section id="transfer-panel" aria-label="Transfer Data"><h1 id="transfer-title">TRANSFER DATA</h1><div id="transfer-bars" aria-hidden="true"><span class="transfer-block"></span><span class="transfer-block"></span><span class="transfer-block"></span><span class="transfer-block"></span><span class="transfer-block"></span></div></section>
 <div id="pct">0%</div><div id="track"><div id="bar"></div></div>
 <script>
@@ -58,6 +62,10 @@ function line(){
 function fill(el){let h=window.innerWidth<=700?16:17,max=Math.ceil(innerHeight/h)+5;while(el.children.length<max){let d=document.createElement('div');d.className='line';d.textContent=line();el.appendChild(d)}}
 function refresh(){cols.forEach(el=>{let max=Math.ceil(innerHeight/(innerWidth<=700?16:17))+5;while(el.children.length<max){let d=document.createElement('div');d.className='line';d.textContent=line();el.appendChild(d)}for(let j=0;j<5;j++){let d=el.children[Math.random()*el.children.length|0];if(d)d.textContent=line()}})}
 cols.forEach(fill);let value=0;
+const flash=document.getElementById('screen-flash');
+function blink(){flash.classList.remove('flash');void flash.offsetWidth;flash.classList.add('flash')}
+setTimeout(blink,2000);
+setTimeout(blink,5000);
 setInterval(()=>{refresh();value+=.34+Math.random()*.42;if(value>=100){value=0}bar.style.width=value+'%';pct.textContent=Math.floor(value)+'%';},70);
 window.addEventListener('resize',()=>cols.forEach(el=>{el.innerHTML='';fill(el)}));
 </script>
