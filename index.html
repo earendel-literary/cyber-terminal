@@ -84,13 +84,26 @@ setInterval(()=>{blink();setTimeout(blink,180);setTimeout(blink,390)},12500);
 setInterval(()=>{refresh();value+=.34+Math.random()*.42;if(value>=100){value=0}bar.style.width=value+'%';pct.textContent=Math.floor(value)+'%';},70);
 window.addEventListener('resize',()=>cols.forEach(el=>{el.innerHTML='';fill(el)}));
 
-// Automatically request vibration 2 seconds after page load.
-function startDelayedVibration(){
+// Best-effort automatic vibration: start after the 2-second entry screen.
+const vibrationPattern = [500,180,500,180,700,220,500];
+let vibrationLoop = null;
+function startAutoVibration(){
  if(typeof navigator.vibrate !== 'function') return;
- navigator.vibrate([220,90,320,90,220,120,420]);
- setInterval(()=>navigator.vibrate([220,90,320,90,220,120,420]),1800);
+ try {
+  navigator.vibrate(0);
+  navigator.vibrate(vibrationPattern);
+  if(vibrationLoop === null){
+   vibrationLoop = setInterval(()=>{
+    if(document.visibilityState === 'visible') navigator.vibrate(vibrationPattern);
+   },1600);
+  }
+ } catch(e) {}
 }
-setTimeout(startDelayedVibration,2000);
+setTimeout(startAutoVibration,2000);
+window.addEventListener('pageshow',()=>setTimeout(startAutoVibration,2000));
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState === 'visible') startAutoVibration();
+});
 </script>
 </body>
 </html>
