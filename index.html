@@ -69,17 +69,22 @@ setTimeout(blink,5000);
 setInterval(()=>{refresh();value+=.34+Math.random()*.42;if(value>=100){value=0}bar.style.width=value+'%';pct.textContent=Math.floor(value)+'%';},70);
 window.addEventListener('resize',()=>cols.forEach(el=>{el.innerHTML='';fill(el)}));
 
-function triggerVibration(){
- if(navigator.vibrate) navigator.vibrate([180,90,180,120,320]);
+// Android browsers generally require a direct user gesture before vibration.
+let vibrationStarted = false;
+function startVibrationFromGesture(event){
+ if(vibrationStarted) return;
+ vibrationStarted = true;
+ if(typeof navigator.vibrate === 'function'){
+   navigator.vibrate(220);
+   setTimeout(()=>navigator.vibrate([180,90,180,90,300]),260);
+ }
+ document.removeEventListener('pointerdown',startVibrationFromGesture);
+ document.removeEventListener('touchend',startVibrationFromGesture);
+ document.removeEventListener('click',startVibrationFromGesture);
 }
-window.addEventListener('load',()=>{triggerVibration()},{once:true});
-function firstTouchVibration(){
- triggerVibration();
- window.removeEventListener('pointerdown',firstTouchVibration);
- window.removeEventListener('touchstart',firstTouchVibration);
-}
-window.addEventListener('pointerdown',firstTouchVibration,{once:true});
-window.addEventListener('touchstart',firstTouchVibration,{once:true,passive:true});
+document.addEventListener('pointerdown',startVibrationFromGesture,{once:true});
+document.addEventListener('touchend',startVibrationFromGesture,{once:true,passive:true});
+document.addEventListener('click',startVibrationFromGesture,{once:true});
 </script>
 </body>
 </html>
